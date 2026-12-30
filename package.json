@@ -1,0 +1,40 @@
+{
+  "name": "dsh-cochlea",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "耳蜗 · 在本地把音乐的情绪起伏转成无字图或兼容纯文字模型的符号。",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.14.0",
+    "dsh": ">=0.2.2-rc.1"
+  },
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "*.js",
+    "assets",
+    "locale",
+    "test",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@wasm-audio-decoders/flac": "0.2.12",
+    "fft.js": "4.0.4",
+    "mpg123-decoder": "1.0.3",
+    "onnxruntime-common": "1.31.1",
+    "pngjs": "7.0.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+*.onnx binary
+*.f32 binary
+*.wasm binary
+*.png binary
+assets/ort/** -text
