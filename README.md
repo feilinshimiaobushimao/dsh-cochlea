@@ -2,6 +2,10 @@
 
 **让没有音频输入的 DSH 模型，也能跟着一首歌从前奏听到尾声。**
 
+**[下载耳蜗 v2.1.0 安装包（.tgz）](https://github.com/feilinshimiaobushimao/dsh-cochlea/releases/download/v2.1.0/dsh-cochlea-2.1.0.tgz)** · [版本说明](https://github.com/feilinshimiaobushimao/dsh-cochlea/releases/tag/v2.1.0) · [SHA-256 校验文件](https://github.com/feilinshimiaobushimao/dsh-cochlea/releases/download/v2.1.0/dsh-cochlea-2.1.0.tgz.sha256)
+
+在 DSH 的 **插件 → 添加插件** 中选择下载好的 `.tgz`，无需解压。GitHub 自动生成的 Source code 压缩包供开发使用。
+
 同一句「我没事」，说到一半停住、尾音轻轻上扬，或被突然安静下来的伴奏衬出来，听起来会很不一样。耳蜗把音乐起伏、听写和语气线索放在同一条时间线上，由当前对话模型解释它们之间的关系。
 
 [快速开始](#快速开始) · [在线同听](#在线同听) · [美声与合唱](#美声与合唱) · [模型安装](#模型安装) · [命令](#命令) · [参数和配置](docs/reference.md) · [跨版本实测](docs/compatibility.md) · [来源和许可](NOTICE.md)
@@ -21,7 +25,7 @@
 
 ## 快速开始
 
-1. 在 DSH 的「插件 → 添加插件」选择或粘贴 `dsh-cochlea-2.1.0.tgz` 的绝对路径，无需解压。首次安装通常需要联网获取 npm 依赖。已有旧版时，在原来的配置中添加新版包，按宿主提示重新加载并确认版本为 `2.1.0`。
+1. 下载 [dsh-cochlea-2.1.0.tgz](https://github.com/feilinshimiaobushimao/dsh-cochlea/releases/download/v2.1.0/dsh-cochlea-2.1.0.tgz)。在 DSH 的「插件 → 添加插件」中选择这个文件，也可以粘贴它的绝对路径。首次安装通常需要联网获取 npm 依赖。从 0.1.0 或 2.0.0 升级时，在原来的配置中添加新版包，按宿主提示重新加载并确认版本为 `2.1.0`。
 2. 启用插件，打开新对话。**只听音乐起伏可直接使用**。听人声时，点击输入栏「耳蜗 → 模型管理」，按用途安装下方的组合。
 3. 将允许分析的文件附在对话中，或放入运行 DSH 的电脑上的 `~/Music/Cochlea`。Windows 默认目录为 `%USERPROFILE%\Music\Cochlea`。在对话里写具体文件名即可。
 
