@@ -1,0 +1,185 @@
+{
+  "whisper-base": [
+    {
+      "repo": "csukuangfj/sherpa-onnx-whisper-base",
+      "name": "base-encoder.int8.onnx",
+      "size": 29120534,
+      "rev": "bb53ee204431c90d314c1cc08d28d23e5b7927cc",
+      "sha256": "0b8fb1304b6109976038efff5ace81720e00386f3ff6b54ee8c75291ca0a1e11"
+    },
+    {
+      "repo": "csukuangfj/sherpa-onnx-whisper-base",
+      "name": "base-decoder.int8.onnx",
+      "size": 130672026,
+      "rev": "bb53ee204431c90d314c1cc08d28d23e5b7927cc",
+      "sha256": "9759d217388a01b3a4c7c15533201067b48ae819c4daafc8624e64b9409dc02d"
+    },
+    {
+      "repo": "csukuangfj/sherpa-onnx-whisper-base",
+      "name": "base-tokens.txt",
+      "size": 816730,
+      "rev": "bb53ee204431c90d314c1cc08d28d23e5b7927cc",
+      "sha256": "b34b360dbb493e781e479794586d661700670d65564001f23024971d1f2fa126"
+    }
+  ],
+  "whisper-small": [
+    {
+      "repo": "csukuangfj/sherpa-onnx-whisper-small",
+      "name": "small-encoder.int8.onnx",
+      "size": 112442483,
+      "rev": "8f3c18b358db4d1f2fc1eae49d75cd20989e4309",
+      "sha256": "4cbe7b22fa9026b843b60a68640c747de05bafb1a11b57edc0e66c232d9f33a9"
+    },
+    {
+      "repo": "csukuangfj/sherpa-onnx-whisper-small",
+      "name": "small-decoder.int8.onnx",
+      "size": 262226114,
+      "rev": "8f3c18b358db4d1f2fc1eae49d75cd20989e4309",
+      "sha256": "acad50b5c782696e91b55914cc5ab4f756f1532f76e22aa6fc615f39fb69a8ee"
+    },
+    {
+      "repo": "csukuangfj/sherpa-onnx-whisper-small",
+      "name": "small-tokens.txt",
+      "size": 816730,
+      "rev": "8f3c18b358db4d1f2fc1eae49d75cd20989e4309",
+      "sha256": "b34b360dbb493e781e479794586d661700670d65564001f23024971d1f2fa126"
+    }
+  ],
+  "paraformer": [
+    {
+      "repo": "csukuangfj/sherpa-onnx-paraformer-zh-2023-09-14",
+      "name": "model.int8.onnx",
+      "size": 243371218,
+      "rev": "def027084691107096b5ebba69785756d63de6c5",
+      "sha256": "f36a0433bcf096bd6d6f11b80a3ac8bed110bdca632fe0d731df8d1a84475945"
+    },
+    {
+      "repo": "csukuangfj/sherpa-onnx-paraformer-zh-2023-09-14",
+      "name": "tokens.txt",
+      "size": 75756,
+      "rev": "def027084691107096b5ebba69785756d63de6c5",
+      "sha256": "59aba8873a2ed1e122c25fee421e25f283b63290efbde85c1f01a853d83cb6e6"
+    }
+  ],
+  "sensevoice": [
+    {
+      "repo": "csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17",
+      "name": "model.int8.onnx",
+      "size": 239233841,
+      "rev": "2365baeacb507f821a0c8120fcee3d484dba7a07",
+      "sha256": "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51"
+    },
+    {
+      "repo": "csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17",
+      "name": "tokens.txt",
+      "size": 315894,
+      "rev": "2365baeacb507f821a0c8120fcee3d484dba7a07",
+      "sha256": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc"
+    }
+  ],
+  "diarization": [
+    {
+      "repo": "csukuangfj/sherpa-onnx-pyannote-segmentation-3-0",
+      "name": "model.int8.onnx",
+      "size": 1540506,
+      "rev": "9403a6902bb58e3d5ae8c7e77c3422de279db2e0",
+      "sha256": "d582f4b4c6b48205de7e0643c57df0df5615a3c176189be3fc461e9d18827b5d"
+    }
+  ],
+  "embedding": [
+    {
+      "repo": "csukuangfj/speaker-embedding-models",
+      "name": "3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx",
+      "size": 39593762,
+      "rev": "7829dca2f727a909e19d85983779c16db91a8f98",
+      "sha256": "f1ee61be04000b50392a63442e5dd9feaea7e81dddd494d3647cf1c3d88a1498"
+    }
+  ],
+  "vad": [
+    {
+      "repo": "csukuangfj/vad",
+      "name": "silero_vad.onnx",
+      "size": 1807522,
+      "rev": "fba88cd2e921609e7675c3aaf51e0b9b295da4bc",
+      "sha256": "a35ebf52fd3ce5f1469b2a36158dba761bc47b973ea3382b3186ca15b1f5af28"
+    }
+  ],
+  "demucs": [
+    {
+      "name": "htdemucs.onnx",
+      "repo": "Ghilda/htdemucs-onnx",
+      "size": 174266088,
+      "sha256": "e528a932a7d091e15938369135569884b62c2193fb11044c3d4a0d4c7b9221af",
+      "rev": "850cd89461d0817276337061c29e6abceb86d75f"
+    }
+  ],
+  "ast": [
+    {
+      "name": "onnx/model_quantized.onnx",
+      "repo": "Xenova/ast-finetuned-audioset-10-10-0.4593",
+      "size": 90807386,
+      "sha256": "807d244b58a30eaa89f0a721fb841619c696857aabe4eac93769bd0b61497f61",
+      "rev": "249a1fbf0286b40e7f1ed687a8ae396997bf7dc6"
+    }
+  ],
+  "qwen3-asr": [
+    {
+      "repo": "csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25",
+      "name": "conv_frontend.onnx",
+      "size": 44148281,
+      "rev": "68818b2313fe77bd06f6a7c5068ff3ef59d02b8a",
+      "sha256": "d22dc4423e0940e49884e903d2ea2f7e5567c14fc1aed97e4e26d6b8f208ef9e"
+    },
+    {
+      "repo": "csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25",
+      "name": "encoder.int8.onnx",
+      "size": 182491662,
+      "rev": "68818b2313fe77bd06f6a7c5068ff3ef59d02b8a",
+      "sha256": "60748d3e6744a57c9c91e1b17424a6c2990567e8adceb0783940c03ed98fa9d9"
+    },
+    {
+      "repo": "csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25",
+      "name": "decoder.int8.onnx",
+      "size": 755914231,
+      "rev": "68818b2313fe77bd06f6a7c5068ff3ef59d02b8a",
+      "sha256": "4f6885be5959ae26af3089d38ee7972c5fafbeeb1cf8d5e76eab6d8b61ca5771"
+    },
+    {
+      "repo": "csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25",
+      "name": "tokenizer/merges.txt",
+      "size": 1671853,
+      "rev": "68818b2313fe77bd06f6a7c5068ff3ef59d02b8a",
+      "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+    },
+    {
+      "repo": "csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25",
+      "name": "tokenizer/tokenizer_config.json",
+      "size": 12487,
+      "rev": "68818b2313fe77bd06f6a7c5068ff3ef59d02b8a",
+      "sha256": "4942d005604266809309cabc9f4e9cb89ce855d59b14681fdc0e1cc62ea26c4c"
+    },
+    {
+      "repo": "csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25",
+      "name": "tokenizer/vocab.json",
+      "size": 2776833,
+      "rev": "68818b2313fe77bd06f6a7c5068ff3ef59d02b8a",
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  ],
+  "kiki": [
+    {
+      "repo": "hcxlabs/echora-kiki",
+      "name": "model.safetensors",
+      "size": 1817113608,
+      "rev": "b35a2d893c8c287c6f77da7c2931ac17df0b90df",
+      "sha256": "bdcf28331fb02438c4408dc8e7d47158ebd1b1b42d957f24ab3edf97894d4a53"
+    },
+    {
+      "repo": "hcxlabs/echora-kiki",
+      "name": "tokenizer.json",
+      "size": 11423222,
+      "rev": "b35a2d893c8c287c6f77da7c2931ac17df0b90df",
+      "sha256": "bcf03774334462d6e34b5005cb11120a62275f146ee2953e68731ecdbce84fbb"
+    }
+  ]
+}

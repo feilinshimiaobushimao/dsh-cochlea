@@ -90,7 +90,7 @@ test('symbol fallback is bounded, ordered, has no narrative or digits and preser
   blue[4].hit=.95
   assert(!pulses(blue).includes('•'))
   assert(pulses(blue,true).includes('•'))
-  assert(pulses(new Array(3600).fill(frame())).split(/\s+/).length<=44)
+  assert(pulses(new Array(36000).fill(frame())).split(/\s+/).length<=182)
 })
 test('ribbon contains PNG pixels only, is reproducible and changes when the order changes',()=>{
   const a=Array.from({length:10},()=>frame()),b=Array.from({length:10},()=>frame({t:.85,a:.65}))

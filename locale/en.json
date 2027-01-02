@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Cochlea · Music perception",
-    "description": "Local audio inference for wordless visual cues. Text-only models use a lossy symbolic fallback made of text tokens. Both modes are indirect.",
+    "title": "Cochlea · Sound perception",
+    "description": "Whole-track local music cues, optional timed lyrics, speech, prosody and sound events. Start, pause and review shared audio from DSH. Cues are indirect. The symbolic fallback uses text tokens.",
     "detail": "README.md"
   }
 }

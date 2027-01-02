@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>耳蜗 · 本机同听</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header><div class="shell top">
+    <div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M22 42C9 42 4 33 4 23 4 12 12 5 23 5c13 0 21 8 21 19 0 10-7 16-16 16-9 0-16-6-16-15 0-8 5-13 12-13 8 0 13 5 13 12s-5 10-10 10-8-4-8-9c0-4 3-6 6-6 4 0 6 2 6 5s-2 4-4 4"/></svg>耳蜗 <span>2.1</span></div>
+    <nav aria-label="面板"><button id="hearTab" aria-pressed="true">同听</button><button id="modelsTab" aria-pressed="false">模型管理</button></nav>
+    <div id="connection" class="status">连接中</div>
+  </div></header>
+  <main class="shell">
+    <p id="fatal" role="alert" hidden></p>
+    <section id="hear">
+      <div class="heading"><div><p class="eyebrow">COCHLEA &nbsp;/&nbsp; LISTEN</p><h1>一起听完整首歌</h1></div><p>仅限本次 DSH 会话</p></div>
+      <div class="grid">
+        <div class="monitor">
+          <div class="bar"><span id="state">等待选择音源</span><span class="time" id="time">00:00</span></div>
+          <canvas id="wave" aria-label="共享时显示音量起伏，待机时显示示意波形"></canvas>
+          <div class="bar minor"><span id="level">没有正在共享的声音</span><span>原声缓冲 · 90 秒</span></div>
+        </div>
+        <div class="card controls">
+          <h2>分享声音</h2>
+          <p class="sub">在浏览器的选择器里勾选「共享音频」。页面只处理声音，不读取画面。</p>
+          <label class="consent"><input type="checkbox" id="agree">我有权分享并分析这段声音，且已获得所需同意</label>
+          <label class="consent follow"><input type="checkbox" id="follow" checked>连续跟听，串联本次共享的全部听感</label>
+          <label class="source" id="followOptions" hidden>跟听方式
+            <select id="followMode"><option value="music">音乐起伏</option><option value="speech">语音和语气</option><option value="song">歌曲和唱词</option><option value="environment">环境声</option><option value="all">综合聆听</option></select>
+          </label>
+          <div id="voiceOptions" hidden>
+            <label class="source">唱词识别
+              <select id="recognizer"><option value="auto">自动选用已装模型</option><option value="kiki">Echora Kiki</option><option value="qwen3-asr">Qwen3-ASR</option><option value="whisper-small">Whisper Small</option><option value="whisper-base">Whisper Base</option><option value="sensevoice">SenseVoice</option></select>
+            </label>
+            <label class="source">演唱语言
+              <select id="language">
+                <option value="auto">自动识别</option><option value="zh">中文</option><option value="en">英语</option>
+                <option value="ja">日语</option><option value="ko">韩语</option><option value="yue">粤语</option>
+                <option value="fr">法语</option><option value="de">德语</option><option value="es">西班牙语</option>
+                <option value="ru">俄语</option><option value="it">意大利语</option><option value="pt">葡萄牙语</option>
+                <option value="th">泰语</option><option value="vi">越南语</option><option value="id">印尼语</option>
+              </select>
+            </label>
+            <p class="sub">美声或合唱可在「模型管理」安装逐句唱词增强。语言提示对部分模型有效，重叠声部仍可能听错。</p>
+          </div>
+          <button class="primary" id="share" disabled>选择标签页或窗口</button>
+          <button class="outline" id="mic" disabled>使用麦克风</button>
+          <button class="primary" id="pause" hidden>暂停采集</button>
+          <button class="stop" id="stop" hidden>结束共享并清空</button>
+          <p id="prompt" class="message" role="status"></p>
+          <p id="followProgress" class="message" role="status"></p>
+          <button id="recall" class="outline" hidden>回顾整段跟听</button>
+        </div>
+      </div>
+      <div class="card preview">
+        <div><h2>试听最近的片段</h2><p class="sub">保留最近 90 秒原声供复听。整曲请用「回顾整段跟听」。</p></div>
+        <div class="row">
+          <label>聆听方式<select id="mode"><option value="music">音乐起伏</option><option value="speech">语音和语气</option><option value="song">歌曲和唱词</option><option value="environment">环境声</option><option value="all">综合聆听</option></select></label>
+          <label>最近<select id="duration"><option value="10">10 秒</option><option value="20" selected>20 秒</option><option value="45">45 秒</option><option value="90">90 秒</option></select></label>
+          <button class="primary" id="preview" disabled>本机试听</button>
+        </div>
+        <p id="progress" class="message" role="status"></p>
+        <div id="result" hidden>
+          <img id="ribbon" alt="本段听感图">
+          <p id="range"></p>
+          <pre id="cues"></pre>
+          <button class="outline" id="copy">复制文字结果</button>
+        </div>
+      </div>
+      <div class="guide">
+        <h2>让模型一起听</h2>
+        <p>启用连续跟听，等音乐结束后点「暂停采集」，再对当前会话说「请用耳蜗回顾这次完整跟听，按顺序说说情绪怎么变化」。回顾完成前请保持面板打开。</p>
+        <p>只想复听最近一段，可以说「请用耳蜗同听最近 20 秒，听听这句话的语气有什么变化」。不支持工具的模型可用 <code>/cochlea --live --speech</code> 手动生成结果。</p>
+        <p>共享不会自动向模型发消息。调用工具时，听感图、符号和所选模式的文字结果会进入 DSH，可能发送给你配置的模型服务。同听原声仅在本机内存中短暂保留。</p>
+        <p>本机每 24 秒分析一段。歌曲和综合模式每段 48 秒，另听前后最多 6 秒辅助辨词。回顾会自动补齐尾段。结束共享会同时清空原声缓冲和跟听结果。</p>
+        <p>播放权限和分享权限可能不同。仅分析允许分享的内容。受保护的播放器可能返回静音或拒绝共享。</p>
+      </div>
+    </section>
+    <section id="models" hidden>
+      <div class="heading"><div><p class="eyebrow">COCHLEA &nbsp;/&nbsp; MODELS</p><h1>本地模型</h1></div><button class="outline" id="refresh">重新检查</button></div>
+      <div class="card inventory">
+        <h2>音乐起伏已内置</h2>
+        <p class="sub">美声或合唱优先试「逐句唱词增强」。已有「歌曲」包时，详细复听还能对照分离人声。「多路复听」提供另一种识别器，适合交叉核对。</p>
+        <p class="sub" id="backend">正在校验本机文件…</p>
+        <label class="source" id="sourceBox" hidden>模型下载来源
+          <select id="mirror">
+            <option value="huggingface.co">Hugging Face</option>
+            <option value="hf-mirror.com">HF-Mirror 第三方镜像</option>
+          </select>
+        </label>
+        <div id="bundles"></div>
+        <div id="download" hidden><progress id="meter" max="1" value="0"></progress><span id="downloadText"></span><button id="cancel" class="outline">取消下载</button></div>
+        <p id="modelMessage" class="message" role="status"></p>
+      </div>
+      <div class="card modelList"><h2>单独管理组件</h2><div id="list"></div></div>
+      <p class="guide">点击安装后才联网下载已登记的模型文件，校验通过后启用。不会上传原声。首次安装前请阅读插件 NOTICE 中的模型来源及使用条款。</p>
+    </section>
+  </main>
+  <footer class="shell"><span>COCHLEA &nbsp; 2.1</span><span>本机处理 · 关闭面板即停止共享</span></footer>
+</body>
+</html>

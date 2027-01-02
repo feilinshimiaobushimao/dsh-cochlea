@@ -65,7 +65,7 @@ export async function createEar(){
     close:()=>session.release()
   }
 }
-function envelope(x){
+export function envelope(x){
   const bins=[]
   let prev=0, floor=0
   for(let i=0;i<x.length;i+=4800){
@@ -138,7 +138,7 @@ export async function analyze(x,ear) {
     const mix=a===b?0:unit(.5+(t-a.end)/1.8)
     const blend=(x,y)=>x+(y-x)*mix
     const e=a.emotions.map((x,j)=>blend(x,b.emotions[j]))
-    return {level:s.level,hit:s.hit,brightness:s.brightness,
+    return {db:s.db-20*Math.log10(gain),level:s.level,hit:s.hit,brightness:s.brightness,
       v:blend(a.valence,b.valence),a:blend(a.energy,b.energy),t:blend(a.tension,b.tension),
       soft:Math.max(e[0],e[1]),nostalgia:e[2],shade:Math.max(e[3],e[11]),power:Math.max(e[6],e[8],e[9],e[10]),
       light:Math.max(e[4],e[5],e[7]),play:e[5],novelty:blend(a.novelty,b.novelty)}

@@ -28,6 +28,22 @@ const run=async(source,{image})=>{
   return {symbols:'⟦ 🟦~~ 🟥!!! ⟧',png:image?new Uint8Array(113):null,duration:6.253}
 }
 
+test('music timing is opt-in, uses actual audio duration, and matches symbolic line breaks',async()=>{
+  const {musicScale,pulses}=await import('../sense.js')
+  const frames=Array.from({length:360},()=>({level:.01,hit:0}))
+  const scale=musicScale(frames,10,36,false,false)
+  assert.match(scale,/10s–46s/)
+  assert.match(scale,/第1行约 10s–22s.*第2行约 22s–34s.*第3行约 34s–46s/)
+  assert.equal(scale.match(/第\d行/g).length,pulses(frames).split('\n').length)
+  assert.doesNotMatch(musicScale(frames,0,36,true,true),/第\d行/)
+  const samples=()=>({rate:16000,data:new Float32Array(4*16000)})
+  const result=await localRun(samples(),{...validate({source:'live'}),start:13})
+  assert.equal(result.notes,undefined)
+  const full=await localRun(samples(),{...validate({source:'live',detail:'full'}),start:13})
+  assert.equal(result.symbols,full.symbols)
+  assert.match(full.notes,/共享中实际选区 13s–17s/)
+  assert.doesNotMatch(full.notes,/听写|情绪|歌词/)
+})
 test('single registration without importing host packages',()=>{
   let registered
   apply({get:k=>k==='tools'?{register:v=>registered=v}:undefined})
@@ -38,8 +54,9 @@ test('single registration without importing host packages',()=>{
 })
 test('arguments reject URLs, control characters, path traversal and bad durations',()=>{
   for(const file of ['D:\\x.wav','evil/other.mp3','../a.wav','http://m/a.wav','clip.exe','.wav','NUL.wav','COM3.mp3','s\n.wav','a:side.flac',5])assert.throws(()=>validate({file}))
-  for(const bad of [{start:-1},{start:3601},{seconds:2},{seconds:361},{seconds:NaN},{gain:5},{channel:'raw'},{rhythm:1},[]])assert.throws(()=>validate(bad))
-  assert.equal(validate({file:'试 音.MP3'}).seconds,300)
+  for(const bad of [{start:-1},{start:Infinity},{seconds:2},{seconds:Infinity},{seconds:NaN},{gain:5},{channel:'raw'},{rhythm:1},[]])assert.throws(()=>validate(bad))
+  assert.equal(validate({file:'试 音.MP3'}).seconds,undefined)
+  assert.equal(validate({start:7201,seconds:3601}).seconds,3601)
   assert.equal(validate({start:3600,seconds:360}).seconds,360)
 })
 test('implicit attachment only refers to the latest user message',()=>{
@@ -53,7 +70,10 @@ test('implicit attachment only refers to the latest user message',()=>{
 })
 test('size and truncated reads fail before inference',async()=>{
   const ctx=fixture()
-  await assert.rejects(readSource(ctx,{agent:session(message(upload({...ref,bytes:cap+1})))},{},{}),/96 MiB/)
+  ctx.attachments.readFileStream=async function*(){yield bytes}
+  const large=await readSource(ctx,{agent:session(message(upload({...ref,bytes:cap+1})))},{},{})
+  assert.equal(large.data,undefined)
+  await assert.rejects(async()=>{for await(const _ of large.stream()){}},/未读取完整/)
   ctx.attachments.readFileStream=async function*(){yield bytes.subarray(2)}
   await assert.rejects(readSource(ctx,exec,{},{}),/未读取完整/)
   ctx.attachments.readFileStream=async function*(){yield new Uint8Array(bytes.length+1)}

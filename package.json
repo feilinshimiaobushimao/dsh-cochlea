@@ -1,8 +1,8 @@
 {
   "name": "dsh-cochlea",
-  "version": "0.1.0",
+  "version": "2.1.0",
   "type": "module",
-  "description": "耳蜗 · 在本地把音乐的情绪起伏转成无字图或兼容纯文字模型的符号。",
+  "description": "耳蜗 · 在 DSH 分段听完整首歌，辨认唱词、语气和声景。提供同听面板、暂停与整段回顾。",
   "license": "MIT",
   "engines": {
     "node": ">=22.14.0",
@@ -10,7 +10,8 @@
   },
   "main": "./index.js",
   "exports": {
-    ".": "./index.js"
+    ".": "./index.js",
+    "./client": "./client.js"
   },
   "files": [
     "*.js",
@@ -20,21 +21,43 @@
     "cordis.patch.yml",
     "README.md",
     "LICENSE",
-    "NOTICE.md"
+    "NOTICE.md",
+    "panel",
+    "docs",
+    "tools"
   ],
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "models": "node manage.js"
   },
   "dependencies": {
+    "@audio/decode-amr": "1.3.1",
+    "@audio/decode-opus": "1.3.3",
     "@wasm-audio-decoders/flac": "0.2.12",
+    "@wasm-audio-decoders/ogg-vorbis": "0.1.20",
     "fft.js": "4.0.4",
     "mpg123-decoder": "1.0.3",
     "onnxruntime-common": "1.31.1",
-    "pngjs": "7.0.0"
+    "pngjs": "7.0.0",
+    "undici": "7.30.5"
   },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
     }
+  },
+  "optionalDependencies": {
+    "sherpa-onnx-node": "2.0.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/feilinshimiaobushimao/dsh-cochlea.git"
   }
 }

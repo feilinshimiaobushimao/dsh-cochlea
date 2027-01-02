@@ -25,11 +25,37 @@ function emotionalColour(f){
   if(f.soft>.34&&f.v>-.18)return '🟩'
   return '🟦'
 }
+// Long reviews keep their own cadence. A row break always continues the prior row.
+const framesPerSymbol=count=>Math.max(10,Math.ceil(count/Math.min(180,Math.max(42,Math.ceil(count/50)))))
+const symbolsPerLine=12
+
+// Only requested in full detail. The requested window can be much longer
+// than the audio, and line breaks do not denote fixed time intervals.
+export function musicScale(frames,start,duration,shared,image,rows=1){
+  const at=fraction=>+(start+duration*fraction).toFixed(3)+'s'
+  const lines=[
+    '时间刻度 · '+(shared?'共享':'文件')+'中实际选区 '+at(0)+'–'+at(1)+'，时长 '+(+duration.toFixed(3))+' 秒。',
+    '前、中、后三段的分界约为 '+at(1/3)+' 和 '+at(2/3)+'。仅在实际选区内估计位置。'
+  ]
+  const step=framesPerSymbol(frames.length)*symbolsPerLine
+  if(image&&rows>1){
+    lines.push(Array.from({length:rows},(_,i)=>'第'+(i+1)+'行约 '+at(i/rows)+'–'+at((i+1)/rows)).join('，')+'。')
+  }
+  if(!image&&frames.length>step){
+    const rows=[]
+    for(let i=0;i<frames.length;i+=step){
+      rows.push('第'+(rows.length+1)+'行约 '+at(i/frames.length)+'–'+at(Math.min(1,(i+step)/frames.length)))
+    }
+    lines.push(rows.join('，')+'。')
+  }
+  return lines.join('\n')
+}
 // Short symbolic phrases for text-only routes. The full legend belongs in the tool definition.
 export function pulses(frames,rhythm=false){
-  const out=[], step=Math.max(10,Math.ceil(frames.length/42))
+  const out=[], step=framesPerSymbol(frames.length)
   for(let i=0;i<frames.length;i+=step){
     const group=frames.slice(i,i+step)
+    if(group.some(f=>f.gap)){out.push('⬜⋯');continue}
     const peak=group.reduce((a,b)=>a.level>b.level?a:b)
     const level=group.reduce((s,x)=>s+x.level,0)/group.length
     const f=group[Math.floor(group.length/2)]
@@ -46,18 +72,28 @@ export function pulses(frames,rhythm=false){
     const mark=peak.level<.04?'·':tense(f)?'!':active(f)?'+':f.soft>.13?'~':'○'
     out.push(hue+mark.repeat(1+Math.floor(Math.min(.999,weight)*4))+'•'.repeat(dots))
   }
-  return '⟦ '+out.map((s,i)=>!i?s:(i%12?' ':'\n')+s).join('')+' ⟧'
+  return '⟦ '+out.map((s,i)=>!i?s:(i%symbolsPerLine?' ':'\n')+s).join('')+' ⟧'
 }
 
 function interpolate(fs,t) {
   const i=Math.min(fs.length-1,Math.floor(t)), j=Math.min(fs.length-1,i+1)
+  if(fs[i].gap||fs[j].gap)return fs[t-i<.5?i:j]
   const f={}
-  for(const key of Object.keys(fs[i]))f[key]=mix(fs[i][key],fs[j][key],t-i)
+  for(const key of Object.keys(fs[i]))f[key]=mix(fs[i][key],fs[j][key]??fs[i][key],t-i)
   return f
 }
 // A left-to-right field of ribbons. The geometry, texture and colour all come
 // from the current recording. There is no font or metadata in the image.
-export function paint(frames){
+export function paint(frames,rows=1){
+  if(rows===1)return PNG.sync.write(ribbon(frames),{colorType:2})
+  const image=new PNG({width:1200,height:408*rows})
+  for(let i=0;i<rows;i++){
+    const slice=frames.slice(Math.floor(i*frames.length/rows),Math.floor((i+1)*frames.length/rows))
+    PNG.bitblt(ribbon(slice),image,0,0,1200,408,0,408*i)
+  }
+  return PNG.sync.write(image,{colorType:2})
+}
+function ribbon(frames){
   const w=1200,h=408, image=new PNG({width:w,height:h})
   const pix=new Float32Array(w*h*3)
   function add(x,y,c,a) {
@@ -73,6 +109,11 @@ export function paint(frames){
   function rand(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
   for(let x=0;x<w;x++){
     const u=sat((x-32)/(w-64)),t=u*(frames.length-1), f=interpolate(frames,t)
+    if(f.gap>.1){
+      for(let y=154;y<254;y++)if((x+y)%13<3)add(x,y,[155,164,182],.42)
+      amp=glide=last=0
+      continue
+    }
     const edge=sat(Math.min(x,w-1-x)/38)
     const sharp=sat(.42+f.t*.76+f.power*.27),energy=sat(.5+.5*f.a)
     const rgb=colour(f),halo=tint(rgb,[196,128,249],.18+f.nostalgia*.25)
@@ -122,5 +163,5 @@ export function paint(frames){
     }
     image.data[4*i+3]=255
   }
-  return PNG.sync.write(image,{colorType:2})
+  return image
 }

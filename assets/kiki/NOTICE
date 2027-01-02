@@ -1,0 +1,8 @@
+Echora MOSS 0.9B Multilingual Lyrics Transcriber
+
+Derived from OpenMOSS-Team/MOSS-Transcribe-Diarize.
+Upstream code: https://github.com/OpenMOSS/MOSS-Transcribe-Diarize
+Upstream revision: 61bc29cd4120be7b5d3b761b64cd5dff57263642
+
+The model weights have been modified by fine-tuning. Upstream model architecture
+and processor code are included under the Apache License 2.0.

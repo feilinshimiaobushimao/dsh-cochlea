@@ -44,7 +44,7 @@ try{
   await ctx.plugin(root)
   await ctx.plugin(attachment.default,{dshHome:home})
   if(command)await ctx.plugin(command.default)
-  const mount=ctx.plugin(plugin,{inbox:false})
+  const mount=ctx.plugin(plugin,{inbox:false,modelDir:join(home,'missing'),offline:true})
   await mount
   const def=ctx.tools.get('cochlea_listen')
   assert(def,'Registration failed')
@@ -73,7 +73,15 @@ try{
   const pic=await ctx.attachments.readImage(block.attachment)
   assert.deepEqual([...pic.data.slice(0,8)],[137,80,78,71,13,10,26,10])
   assert.equal(block.attachment.width,1200)
+  const mix=await run({mode:'speech'})
+  assert.deepEqual(mix.content.map(item=>item.type),['image','text'])
+  assert.match(mix.content[1].text,/语音/)
+  const speech=await run({mode:'all',channel:'symbols'})
+  assert.deepEqual(speech.content.map(item=>item.type),['text','text'])
+  assert.match(speech.content[1].text,/环境声模型/)
+  assert((await run({source:'live'})).isError)
   assert((await run({file:'../other.wav'})).isError)
+  let openOrigin
   if(command){
     assert(ctx.commands.find(agent,'cochlea'))
     const clear=ctx.commands.registerFileReceiptResolver((_a,id)=>id==='test'?ref:undefined)
@@ -82,12 +90,27 @@ try{
       assert.equal(out.result.kind,'success',out.result.text)
       assert(out.result.text.includes(tx.content[0].text))
       assert.match(out.result.text,/文本 token/)
+      const option=async arg=>(await ctx.commands.execute(agent,'/cochlea '+arg,[],new AbortController().signal)).result
+      assert.match((await option('--status')).text,/内置音乐/)
+      const panel=await option('--panel')
+      assert.equal(panel.kind,'success',panel.text)
+      assert.match(panel.text,/127\.0\.0\.1/)
+      assert.equal((await option('--stop')).kind,'success')
+      const reopened=await option('--panel')
+      openOrigin=reopened.text.match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0]
+      assert(openOrigin)
+      const response=await fetch(openOrigin,{signal:AbortSignal.timeout(3000)})
+      assert.equal(response.status,200)
+      assert.match(await response.text(),/耳蜗/)
     }finally{clear()}
   }
   await mount.dispose()
   assert(!ctx.tools.get('cochlea_listen'))
-  if(command)assert(!ctx.commands.find(agent,'cochlea'))
-  console.log('PASS',basename(base),'native / image / symbols / bounds / unload',command?'/ command':'(command service absent)')
+  if(command){
+    assert(!ctx.commands.find(agent,'cochlea'))
+    await assert.rejects(fetch(openOrigin,{signal:AbortSignal.timeout(3000)}))
+  }
+  console.log('PASS',basename(base),'native / image / symbols / semantic / bounds / unload',command?'/ command / panel':'(command service absent)')
 }finally{
   await ctx.fiber.dispose()
   const dir=await realpath(home)

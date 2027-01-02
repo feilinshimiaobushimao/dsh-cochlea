@@ -2,7 +2,7 @@
 import {homedir} from 'node:os'
 import {join,isAbsolute,dirname} from 'node:path'
 import {lstat,realpath,open} from 'node:fs/promises'
-import {assert,cap,supports} from './audio.js'
+import {assert,buffered,supports} from './audio.js'
 
 export function service(ctx,name){
   try{return typeof ctx.get==='function'?ctx.get(name):ctx[name]}catch{return undefined}
@@ -29,52 +29,93 @@ export function latestUpload(agent,file) {
     // Explicit names may refer to an earlier attachment in the same conversation.
   }
 }
-async function fromAttachment(store,ref,signal){
-  assert(typeof store?.readFileStream==='function','该 DSH 无附件流接口，请使用本地收件目录。')
-  assert(Number.isSafeInteger(ref.bytes)&&ref.bytes>44&&ref.bytes<=cap,'只处理不超过 96 MiB 的音频附件。')
-  const result=new Uint8Array(ref.bytes)
+async function* checked(blocks,size,signal){
   let n=0
-  for await(const block of store.readFileStream(ref,signal)){
+  for await(const block of blocks){
     signal?.throwIfAborted()
-    assert(n+block.length<=result.length,'附件大小已变化。')
-    result.set(block,n); n+=block.length
+    assert(block instanceof Uint8Array&&n+block.length<=size,'附件大小已变化。')
+    for(let i=0;i<block.length;i+=262144){
+      const data=new Uint8Array(block.subarray(i,i+262144))
+      n+=data.length
+      yield data
+    }
   }
-  assert(n===ref.bytes,'附件未读取完整。')
-  return result
+  assert(n===size,'附件未读取完整。')
+}
+async function admitted(bytes,stream){
+  assert(Number.isSafeInteger(bytes)&&bytes>44,'音频长度无效。')
+  if(bytes>buffered)return {bytes,stream}
+  const data=new Uint8Array(bytes)
+  let n=0
+  for await(const block of stream()){data.set(block,n);n+=block.length}
+  assert(n===bytes,'文件未读取完整。')
+  return {data}
 }
 export async function readSource(ctx,exec,config,args) {
   const signal=exec.signal
   signal?.throwIfAborted()
   const ref=exec[commandUpload]??latestUpload(exec.agent,args.file)
   if(ref) {
-    return {data:await fromAttachment(service(ctx,'attachments'),ref,signal),file:ref.name}
+    assert(!args.reference,'上传附件不会关联本地歌词。请把歌曲和同名 .lrc 一起放入收件目录。')
+    const store=service(ctx,'attachments')
+    assert(typeof store?.readFileStream==='function','该 DSH 无附件流接口，请使用本地收件目录。')
+    const audio=await admitted(ref.bytes,()=>checked(store.readFileStream(ref,signal),ref.bytes,signal))
+    return {...audio,file:ref.name}
   }
-  assert(args.file && config.inbox!==false,'请在本轮上传 WAV、MP3 或 FLAC 文件，或指定收件目录中的文件名。')
+  assert(args.file && config.inbox!==false,'请在本轮上传 WAV、MP3、FLAC、Ogg Opus/Vorbis 或 AMR 文件，或指定收件目录中的文件名。')
   const root=config.inbox||process.env.DSH_COCHLEA_DIR||join(homedir(),'Music','Cochlea')
   assert(isAbsolute(root),'本地音乐目录必须是绝对路径。')
-  let fd
+  const audio=await readPlain(root,args.file,signal)
+  if(!args.reference)return {...audio,file:args.file}
+  let referenceText
   try{
-    const path=join(root,args.file)
+    const {data:bytes}=await readPlain(root,args.file.replace(/\.[^.]+$/,'.lrc'),signal,true)
+    referenceText=new TextDecoder('utf-8',{fatal:true}).decode(bytes)
+  }catch{
+    signal?.throwIfAborted()
+    throw new Error('请检查同名 .lrc 文件，使用 UTF-8，大小不超过 256 KiB。')
+  }
+  return {...audio,file:args.file,referenceText}
+}
+async function readPlain(root,file,signal,text=false){
+  try{
+    const path=join(root,file)
     const base=await lstat(root),info=await lstat(path,{bigint:true})
     assert(base.isDirectory()&&!base.isSymbolicLink()&&info.isFile()&&info.nlink===1n&&
        dirname(await realpath(path))===await realpath(root),'只接受音乐目录内的普通文件。')
-    fd=await open(path,'r')
-    const live=await fd.stat({bigint:true})
-    assert(live.isFile()&&live.dev===info.dev&&live.ino===info.ino&&live.nlink===1n,'读取期间文件已变化。')
-    assert(live.size>44n&&live.size<=BigInt(cap),'音乐须为完整文件且不超过 96 MiB。')
-    const data=new Uint8Array(Number(live.size))
-    for(let n=0;n<data.length;){
+    const size=Number(info.size)
+    if(text)assert(size>0&&size<=262144,'歌词文件大小无效。')
+    async function* blocks(){
       signal?.throwIfAborted()
-      const {bytesRead}=await fd.read(data,n,Math.min(1048576,data.length-n),n)
-      assert(bytesRead,'音乐文件读取不完整。')
-      n+=bytesRead
+      const fd=await open(path,'r')
+      try{
+        const verify=async()=>{
+          const s=await fd.stat({bigint:true})
+          assert(s.isFile()&&s.dev===info.dev&&s.ino===info.ino&&s.nlink===1n&&s.size===info.size&&
+            s.mtimeNs===info.mtimeNs&&s.ctimeNs===info.ctimeNs,'读取期间文件已变化。')
+        }
+        await verify()
+        for(let n=0;n<size;){
+          signal?.throwIfAborted()
+          const data=new Uint8Array(Math.min(262144,size-n))
+          const {bytesRead}=await fd.read(data,0,data.length,n)
+          assert(bytesRead,'音乐文件读取不完整。')
+          n+=bytesRead
+          yield data.subarray(0,bytesRead)
+        }
+        await verify()
+      }finally{await fd.close()}
     }
-    return {data,file:args.file}
+    if(!text)return await admitted(size,blocks)
+    const data=new Uint8Array(size)
+    let n=0
+    for await(const block of blocks()){data.set(block,n);n+=block.length}
+    return {data}
   }catch(e){
     signal?.throwIfAborted()
     if(e.code) throw new Error('找不到指定录音或无读取权限。请检查上传附件或耳蜗的收件目录。')
     throw e
-  }finally{await fd?.close()}
+  }
 }
 export async function canSee(ctx,exec){
   const store=service(ctx,'attachments'),llm=service(ctx,'llm')

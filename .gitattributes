@@ -3,3 +3,4 @@
 *.wasm binary
 *.png binary
 assets/ort/** -text
+assets/ort-cpu/** -text

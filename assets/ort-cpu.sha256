@@ -1,0 +1,9 @@
+assets/ort-cpu/package.json 5049c5e1b73e954f13b8bc1cc446f29d3ea86a326847890b99a12f7f0a1f69c9
+assets/ort-cpu/bin/napi-v6/linux/x64/libonnxruntime.so.1 f19a4da48c4c65e0cdccff82354482f657fa91a3455b66174195b94ca55b0e6f
+assets/ort-cpu/bin/napi-v6/linux/x64/onnxruntime_binding.node e3a108803b8bd33c8e9691b52921c37bede7a6886251aa41219f053d268ee231
+assets/ort-cpu/bin/napi-v6/win32/x64/onnxruntime_binding.node 8d9f996ff7dcc60c4899aa87aa7abe07d806f9c314882f44a001d0fd8a23d16f
+assets/ort-cpu/bin/napi-v6/win32/x64/onnxruntime.dll beb6e1edba0e74c132453fe4df113da2ea2b99ef8ea7dfc25696a872efd11c45
+assets/ort-cpu/dist/backend.js 67e1c8bf72817a4dd0d598aa660ba431a9b3e90c6504e002a902e13bee523cf2
+assets/ort-cpu/dist/binding.js 2a85ac5de943c7222aae5ca2897f52d73891f528d4295b701fab077470c668c0
+assets/ort-cpu/dist/index.js 019eb02133b94b1f7fdf2d89eb93b590ce1288d271f7b280647fb3978e6391fa
+assets/ort-cpu/dist/version.js d83ca5483dba1d108ec2cac1b6d0f3e11d865546e897683a6ec825c93193723c
